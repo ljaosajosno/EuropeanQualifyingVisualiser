@@ -1,0 +1,150 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080808;
+  color: #f0f0f0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.graph-page {
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.page-heading,
+.results-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-heading {
+  margin-bottom: 20px;
+}
+
+.page-heading h1,
+.results-heading h2 {
+  margin: 0;
+}
+
+.page-heading p,
+.results-heading p {
+  margin: 6px 0 0;
+  color: #b8b8b8;
+}
+
+.winning-legend {
+  color: #4fc98b;
+}
+
+.losing-legend {
+  color: #f07878;
+}
+
+.search-status {
+  margin: -10px 0 12px;
+  color: #d3d3d3;
+  font-size: 13px;
+}
+
+.club-search {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  color: #ccc;
+  font-size: 13px;
+}
+
+.club-search input {
+  padding: 8px 10px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #171717;
+  color: #fff;
+}
+
+.page-error {
+  color: #ffb1b1;
+}
+
+.results-dialog {
+  width: min(900px, calc(100vw - 32px));
+  max-height: min(85vh, 900px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid #555;
+  color: #f0f0f0;
+  background: #151515;
+}
+
+.results-dialog::backdrop {
+  background: #000b;
+}
+
+.results-heading {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.results-heading button {
+  padding: 7px 12px;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #252525;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tie-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.tie-result {
+  padding: 12px;
+  border: 1px solid #414141;
+  background: #0c0c0c;
+}
+
+.tie-result h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.tie-result p {
+  margin: 5px 0;
+  color: #d2d2d2;
+  font-size: 13px;
+}
+
+.tie-result ol {
+  padding-left: 20px;
+  color: #c8c8c8;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .graph-page {
+    padding: 16px;
+  }
+
+  .page-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .club-search {
+    min-width: 0;
+  }
+}

@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18
+    container_name: football-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: football_qualifiers
+      POSTGRES_USER: football_admin
+      POSTGRES_PASSWORD: pw
+
+    ports:
+      - "127.0.0.1:5432:5432"
+
+    volumes:
+      - football_data:/var/lib/postgresql
+
+volumes:
+  football_data:
