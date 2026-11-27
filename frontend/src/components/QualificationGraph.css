@@ -1,6 +1,5 @@
 .graph-scroll {
   overflow: auto;
-  border: 1px solid #343434;
   background: #050505;
 }
 
@@ -15,7 +14,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(5, 220px);
+  grid-template-columns: repeat(5, 230px);
   column-gap: 150px;
   align-items: start;
 }
@@ -30,10 +29,14 @@
 }
 
 .round-lanes {
-  --lane-height: 88px;
+  --lane-height: 94px;
   --lane-gap: 58px;
+  --competition-gap: 12px;
   display: grid;
-  grid-template-rows: repeat(6, var(--lane-height));
+  grid-template-rows:
+    repeat(2, var(--lane-height)) var(--competition-gap)
+    repeat(2, var(--lane-height)) var(--competition-gap)
+    repeat(2, var(--lane-height));
   row-gap: var(--lane-gap);
 }
 
@@ -106,15 +109,48 @@
 }
 
 .round-node strong {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .round-node > span:last-child {
-  font-size: 13px;
+  font-size: 14px;
+}
+
+.round-node.has-team-result {
+  gap: 2px;
+  padding: 5px 8px;
+}
+
+.round-node.has-team-result > span:last-child {
+  font-size: 10px;
+}
+
+.round-team-result {
+  display: grid;
+  width: 100%;
+  gap: 1px;
+  font-size: 10px;
+  line-height: 1.15;
+}
+
+.round-team-opponent,
+.round-team-scores {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-team-opponent {
+  font-weight: 600;
+}
+
+.round-team-scores {
+  opacity: 0.8;
 }
 
 .node-competition {
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.72;
 }
 
@@ -164,7 +200,7 @@
   .graph-columns {
     width: max-content;
     margin-inline: auto;
-    grid-template-columns: repeat(5, 205px);
+    grid-template-columns: repeat(5, 215px);
     column-gap: 135px;
   }
 
@@ -175,8 +211,9 @@
   }
 
   .round-lanes {
-    --lane-height: 78px;
+    --lane-height: 84px;
     --lane-gap: 40px;
+    --competition-gap: 8px;
   }
 
   .round-lane {
@@ -190,26 +227,27 @@
   }
 
   .round-node strong {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .round-node > span:last-child {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .node-competition {
-    font-size: 8px;
+    font-size: 9px;
   }
 }
 
 @media (max-width: 640px) {
   .graph-columns {
-    grid-template-columns: repeat(5, 150px);
+    grid-template-columns: repeat(5, 158px);
     column-gap: 40px;
   }
 
   .round-lanes {
-    --lane-height: 82px;
+    --lane-height: 88px;
     --lane-gap: 54px;
+    --competition-gap: 11px;
   }
 }

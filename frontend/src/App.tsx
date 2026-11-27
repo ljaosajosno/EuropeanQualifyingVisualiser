@@ -8,6 +8,7 @@ import './App.css'
 function App() {
   const [selectedRoundId, setSelectedRoundId] = useState<number | null>(null)
   const [search, setSearch] = useState('')
+  const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null)
   const { competitions, graphs, loading, error, nodes, visibleConnections } =
     useQualificationData()
   const {
@@ -15,15 +16,12 @@ function App() {
     matchingTeams,
     highlightedRoundIds,
     highlightedConnectionIds,
-  } = useTeamRoute(search, nodes, visibleConnections)
+  } = useTeamRoute(search, selectedTeamId, nodes, visibleConnections)
+
+  const activeSearch = selectedTeamId === null ? '' : normalizedSearch
 
   const selectedRound = nodes.find(node => node.id === selectedRoundId) ?? null
-  const selectedTies = selectedRound?.ties.filter(tie =>
-    !normalizedSearch ||
-    tie.teams.some(team =>
-      team.name.toLocaleLowerCase().includes(normalizedSearch),
-    ),
-  )
+  const selectedTies = selectedRound?.ties
 
   return (
     <main className="graph-page">
@@ -36,24 +34,60 @@ function App() {
             <span className="losing-legend">Red arrows: losses</span>
           </p>
         </div>
-        <label className="club-search">
-          Search clubs
-          <input
-            onChange={event => setSearch(event.target.value)}
-            placeholder="Club name"
-            type="search"
-            value={search}
-          />
-        </label>
+        <div className="club-search">
+          <label htmlFor="club-search-input">Search clubs</label>
+          <div className="club-search-control">
+            <input
+              aria-autocomplete="list"
+              aria-controls="club-search-options"
+              aria-expanded={normalizedSearch.length > 0 && selectedTeamId === null}
+              autoComplete="off"
+              id="club-search-input"
+              onChange={event => {
+                setSearch(event.target.value)
+                setSelectedTeamId(null)
+              }}
+              placeholder="Club name"
+              type="search"
+              value={search}
+            />
+            {selectedTeamId !== null && (
+              <button
+                aria-label="Clear selected club"
+                className="club-search-clear"
+                onClick={() => {
+                  setSearch('')
+                  setSelectedTeamId(null)
+                }}
+                type="button"
+              >
+                Clear
+              </button>
+            )}
+            {normalizedSearch && selectedTeamId === null && (
+              <div className="club-search-options" id="club-search-options" role="listbox">
+                {matchingTeams.map(team => (
+                  <button
+                    aria-selected="false"
+                    className="club-search-option"
+                    key={team.id}
+                    onClick={() => {
+                      setSearch(team.name)
+                      setSelectedTeamId(team.id)
+                    }}
+                    role="option"
+                    type="button"
+                  >
+                    <span>{team.name}</span>
+                    {team.country && <small>{team.country}</small>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
-      {normalizedSearch && (
-        <p className="search-status" role="status">
-          {matchingTeams.length === 0
-            ? `No clubs found matching "${search.trim()}".`
-            : `${matchingTeams.length} matching club${matchingTeams.length === 1 ? '' : 's'}; ${highlightedRoundIds.size} round${highlightedRoundIds.size === 1 ? '' : 's'} highlighted.`}
-        </p>
-      )}
       {error && <p className="page-error" role="alert">{error}</p>}
       {loading && <p role="status">Loading competitions and results…</p>}
       {!loading &&
@@ -74,7 +108,8 @@ function App() {
           highlightedConnectionIds={highlightedConnectionIds}
           highlightedRoundIds={highlightedRoundIds}
           nodes={nodes}
-          normalizedSearch={normalizedSearch}
+          normalizedSearch={activeSearch}
+          selectedTeamId={selectedTeamId}
           selectedRoundId={selectedRoundId}
           setSelectedRoundId={setSelectedRoundId}
         />

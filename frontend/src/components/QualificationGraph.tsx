@@ -3,14 +3,8 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { Connection, EdgePath, GraphNode } from '../types'
 import { createEdgePaths } from '../utils/edgeLayout'
 import { createGraphColumns } from '../utils/graph'
+import RoundNode from './RoundNode'
 import './QualificationGraph.css'
-
-function competitionClass(competition: string) {
-  if (competition === 'Champions League') return 'champions'
-  if (competition === 'Europa League') return 'europa'
-  if (competition === 'Conference League') return 'conference'
-  return 'other'
-}
 
 const STAGE_NAMES: Record<number, string> = {
   1: 'First qualifying round',
@@ -20,72 +14,13 @@ const STAGE_NAMES: Record<number, string> = {
   5: 'Group stage',
 }
 
-function RoundNode({
-  node,
-  selected,
-  normalizedSearch,
-  highlighted,
-  onSelect,
-  registerNode,
-}: {
-  node: GraphNode
-  selected: boolean
-  normalizedSearch: string
-  highlighted: boolean
-  onSelect: () => void
-  registerNode: (nodeId: number, element: HTMLElement | null) => void
-}) {
-  const isCenteredStage =
-    node.path.toLowerCase() === 'group stage' ||
-    (node.competition === 'Europa League' &&
-      node.path === 'Main path' &&
-      node.name.toLowerCase() === 'play-off round')
-  const className = `round-node${isCenteredStage ? ' centered-stage-node' : ''} ${competitionClass(node.competition)}${
-    selected ? ' selected' : ''
-  }${normalizedSearch ? (highlighted ? ' route-highlighted' : ' dimmed') : ''}`
-
-  const content = (
-    <>
-      <span className="node-competition">{node.competition}</span>
-      <strong>{node.path}</strong>
-      <span>{node.name}</span>
-    </>
-  )
-
-  if (node.ties.length === 0) {
-    return (
-      <div
-        aria-label={`${node.competition}, ${node.path}, ${node.name}`}
-        className={className}
-        ref={element => registerNode(node.id, element)}
-        title="No qualifying match results stored"
-      >
-        {content}
-      </div>
-    )
-  }
-
-  return (
-    <button
-      aria-label={`${node.competition}, ${node.path}, ${node.name}, ${node.ties.length} ties. Show results.`}
-      aria-pressed={selected}
-      className={className}
-      onClick={onSelect}
-      ref={element => registerNode(node.id, element)}
-      title={`Show ${node.ties.length} ties`}
-      type="button"
-    >
-      {content}
-    </button>
-  )
-}
-
 export default function QualificationGraph({
   nodes,
   connections,
   selectedRoundId,
   setSelectedRoundId,
   normalizedSearch,
+  selectedTeamId,
   highlightedRoundIds,
   highlightedConnectionIds,
 }: {
@@ -94,6 +29,7 @@ export default function QualificationGraph({
   selectedRoundId: number | null
   setSelectedRoundId: Dispatch<SetStateAction<number | null>>
   normalizedSearch: string
+  selectedTeamId: number | null
   highlightedRoundIds: Set<number>
   highlightedConnectionIds: Set<number>
 }) {
@@ -184,12 +120,14 @@ export default function QualificationGraph({
                   <div
                     className="round-lane"
                     key={node?.id ?? `${column.order}-${lane}`}
+                    style={{ gridRow: lane + 1 + Math.floor(lane / 2) }}
                   >
                     {node && (
                       <RoundNode
                         highlighted={highlightedRoundIds.has(node.id)}
                         node={node}
                         normalizedSearch={normalizedSearch}
+                        selectedTeamId={selectedTeamId}
                         onSelect={() =>
                           setSelectedRoundId(current =>
                             current === node.id ? null : node.id,

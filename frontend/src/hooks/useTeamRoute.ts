@@ -2,12 +2,21 @@ import { useMemo } from 'react'
 import type { Connection, GraphNode, Team } from '../types'
 import { teamFollowsConnection } from '../utils/graph'
 
+function normalizeSearchText(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLocaleLowerCase()
+}
+
 export function useTeamRoute(
   search: string,
+  selectedTeamId: number | null,
   nodes: GraphNode[],
   visibleConnections: Connection[],
 ) {
-  const normalizedSearch = search.trim().toLocaleLowerCase()
+  const normalizedSearch = normalizeSearchText(search)
 
   const {
     matchingTeams,
@@ -20,7 +29,7 @@ export function useTeamRoute(
       for (const node of nodes) {
         for (const tie of node.ties) {
           for (const team of tie.teams) {
-            if (team.name.toLocaleLowerCase().includes(normalizedSearch)) {
+            if (normalizeSearchText(team.name).includes(normalizedSearch)) {
               teams.set(team.id, team)
             }
           }
@@ -28,7 +37,11 @@ export function useTeamRoute(
       }
     }
 
-    const matchingTeamIds = new Set(teams.keys())
+    const matchingTeamIds = new Set(
+      selectedTeamId !== null && teams.has(selectedTeamId)
+        ? [selectedTeamId]
+        : [],
+    )
     const roundIds = new Set<number>()
 
     for (const node of nodes) {
@@ -69,11 +82,14 @@ export function useTeamRoute(
     }
 
     return {
-      matchingTeams: [...teams.values()],
+      matchingTeams: [...teams.values()].sort((left, right) =>
+        left.name.localeCompare(right.name) ||
+        (left.country ?? '').localeCompare(right.country ?? ''),
+      ),
       highlightedRoundIds: roundIds,
       highlightedConnectionIds: connectionIds,
     }
-  }, [nodes, normalizedSearch, visibleConnections])
+  }, [nodes, normalizedSearch, selectedTeamId, visibleConnections])
 
   return {
     normalizedSearch,
